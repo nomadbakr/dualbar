@@ -1,39 +1,116 @@
-# Claude Profiles
+# Dualbar: multi-account launcher for the Claude desktop app
 
-Lightweight native macOS 14+ menu bar app for running multiple isolated [Claude Desktop](https://claude.ai/download) accounts side by side (such as `Default`, `Personal`, and `Work`), each with its own `--user-data-dir` under `~/Library/Application Support/Claude-Profiles/`.
+Run your personal and work Claude desktop accounts side by side on macOS. Unofficial.
 
-## Features
-- **Menu bar launcher:** Click any profile (including built-in `Default` for standard `Claude.app`) to launch it or bring its window to the front.
-- **Visual identity:** Per-profile WCAG AA+ colour palette and SF Symbol or emoji badge, plus live `Running` / `Active` status indicators.
-- **Profile management:** Add, rename, customize, and delete profiles (deleting asks for confirmation and moves the profile's data folder to the macOS Trash).
-- **Safe first-time sign-in:** Prompts to temporarily quit open Claude windows before signing into a new profile so `claude://` browser callbacks land in the right window, then reopens your previous windows in one click.
-- **Duplicate-account warning:** Automatically checks non-secret `config.json` account metadata (and optional account labels) to warn when two profiles are signed into the same account, avoiding Computer Link conflicts.
-- **Global shortcuts & Login Item:** Optional global keyboard shortcut per profile (`Carbon` hotkeys, zero Accessibility permission needed) and native **Launch at Login** (`SMAppService`).
+## The problem
 
-## Structure
-- `Package.swift`: Zero-dependency Swift package targeting macOS 14+ (`arm64`).
-- `Sources/ClaudeProfiles/`: SwiftUI `MenuBarExtra` app, models, launcher, `KERN_PROCARGS2` process monitor, conflict detector, and views.
-- `Resources/`: Bundle `Info.plist` (`LSUIElement = true` so no Dock icon appears) and `AppIcon.icns`.
-- `scripts/build-app.sh`: Compiles a release binary and packages an ad-hoc signed `dist/Claude Profiles.app`.
-- `scripts/spike-launch.sh`: Phase 1 CLI launcher (`test-a`, `test-b`, `--status`, `--quit`).
-- `docs/spike-checklist.md`: Phase 1 manual verification checklist.
+The Claude desktop app signs into one account at a time. While you can switch accounts in a browser, the web version cannot access your Mac (local files, computer use, or Claude Code).
 
-## Build & Run
-Requires macOS 14+ (Apple Silicon) with Apple Command Line Tools or Xcode:
+## Why Dualbar?
 
-- `./scripts/build-app.sh`: build `dist/Claude Profiles.app`.
-- `./scripts/build-app.sh --open`: build and launch `dist/Claude Profiles.app`.
-- `./scripts/build-app.sh --install --open`: install to `~/Applications/Claude Profiles.app` and launch.
-- `"./dist/Claude Profiles.app/Contents/MacOS/ClaudeProfiles" --self-test`: run the built-in verification suite.
-- `open Package.swift`: open the Swift package directly in Xcode (if installed).
+- **Safe first sign-in:** Warns when other Claude windows are open and can temporarily close and reopen them in one click so browser sign-in callbacks (`claude://`) never land in the wrong window.
+- **Duplicate-account warning:** Alerts you if two profiles are signed into the same account so features like Computer Link do not conflict.
+- **Single menu bar hub:** Lives quietly in the macOS menu bar with per-profile colours, SF Symbols or emojis, global keyboard shortcuts, and no extra apps or Dock icons.
+- **Default profile untouched:** Your normal `Claude.app` installation and data stay untouched and appear at the top as the `Default` profile.
+- **Free, open source, zero network calls:** MIT-licensed native SwiftUI app with zero analytics, zero telemetry, and zero third-party dependencies.
 
-Profile settings are stored in `~/Library/Application Support/Claude-Profiles/profiles.json`, alongside each profile's data folder (`~/Library/Application Support/Claude-Profiles/<profile>/`).
+## Screenshots
 
-## Known Limitations
-- **Unofficial tool:** Not affiliated with or endorsed by Anthropic. Launches the official, unmodified `Claude.app` using Electron's `--user-data-dir` flag and never touches tokens, cookies, or Keychain entries.
-- **May break on updates:** Future `Claude.app` updates could ignore `--user-data-dir`, add a global single-instance lock, or move session state into shared Keychain items.
-- **Corporate & IT policy:** Do not use with corporate or managed accounts without IT/security approval.
-- **OAuth deep links & global hotkeys:** System-wide `claude://` links and Claude's own quick-entry shortcut route through macOS LaunchServices; use the built-in **Sign In Solo** flow when signing into a profile while other Claude windows are open.
-- **Same-account conflicts:** Signing into the exact same Claude account across multiple profiles can cause Computer Link or background connector conflicts; the app displays an automatic warning banner if this occurs.
+<!-- Optional demo GIF: drop docs/images/demo.gif and uncomment the line below -->
+<!-- ![Dualbar demo](docs/images/demo.gif) -->
 
-See `AGENTS.md` for workspace rules.
+### Menu bar overview
+![Menu bar overview](docs/images/hero-menu.png)
+
+### Two accounts running side by side
+![Two Claude windows side by side](docs/images/side-by-side.png)
+
+### Customize profile colour, icon, and shortcut
+![Edit profile view](docs/images/edit-profile.png)
+
+### Safe first sign-in prompt
+![First sign-in prompt](docs/images/first-sign-in.png)
+
+### Duplicate-account warning
+![Duplicate-account warning](docs/images/duplicate-warning.png)
+
+## Requirements
+
+- Apple Silicon Mac (`arm64`)
+- macOS 14 Sonoma or later
+- Official [Claude desktop app](https://claude.ai/download) installed in `/Applications/Claude.app` or `~/Applications/Claude.app`
+
+## Install
+
+1. Download `Dualbar-v1.0.0-macos-arm64.zip` from the latest [GitHub Release](https://github.com/nomadbakr/dualbar/releases).
+2. *(Optional)* Verify the download against `Dualbar-v1.0.0-macos-arm64.zip.sha256`:
+   ```bash
+   shasum -a 256 -c Dualbar-v1.0.0-macos-arm64.zip.sha256
+   ```
+3. Unzip the archive and drag `Dualbar.app` to `/Applications` (or `~/Applications`).
+4. **Open an unsigned app (macOS Gatekeeper):** Dualbar is distributed free without a paid Apple Developer ID certificate, so macOS blocks the first launch by default:
+   - Double-click `Dualbar.app` once and click **Done** (or **Cancel**) on the prompt.
+   - Open **System Settings > Privacy & Security**, scroll down to the **Security** section, and click **Open Anyway** next to `"Dualbar" was blocked to protect your Mac`.
+   - Confirm your password or Touch ID, then click **Open**.
+
+## First sign-in tip
+
+`Claude.app` uses the `claude://` URL scheme to complete browser sign-in. If multiple Claude windows are open at once during initial login, macOS LaunchServices can route the callback to an already-open window.
+
+When you click a newly created profile while other Claude windows are open, Dualbar displays a **First-time sign-in** prompt. Choose **Quit Others & Sign In** to close your open windows gracefully, complete sign-in in the new window, and then click **Reopen** in the Dualbar menu to restore your previous windows. You can also trigger **Sign In Solo (Quit Others)** anytime from any profile's `...` menu.
+
+## How it works
+
+Dualbar is a lightweight native SwiftUI launcher for the Claude desktop app. It never modifies, copies, or patches `Claude.app`. Instead, it launches the official app with an isolated Chromium/Electron user data directory per profile:
+
+```bash
+open -n -a "Claude" --args --user-data-dir="$HOME/Library/Application Support/Claude-Profiles/<profile>"
+```
+
+- **Profile data:** Stored under `~/Library/Application Support/Claude-Profiles/<profile>/` (`0700` owner-only permissions).
+- **Launcher settings:** Stored in `~/Library/Application Support/Claude-Profiles/profiles.json`.
+- **Default profile:** Launches standard `Claude.app` (`open -n -a "Claude"`), using `~/Library/Application Support/Claude/` as normal.
+- **Process tracking:** Queries `NSWorkspace` and Darwin `sysctl` (`KERN_PROCARGS2`) to map running GUI windows to profiles while ignoring background helpers such as `chrome-native-host` and Electron renderer processes.
+
+## Privacy
+
+- **Zero network calls:** Dualbar has no networking code, update checks, telemetry, or analytics.
+- **No token or Keychain access:** Dualbar never reads, copies, moves, inspects, or logs authentication tokens, cookies, process environment variables, or macOS Keychain items.
+- **Minimal local metadata check:** To detect whether a profile has completed first-time sign-in and to warn when two profiles share the same account, Dualbar reads only two non-secret UI fields (`lastKnownAccountUuid` and `windowSizeWasSignedIn`) from `<profile>/config.json` in memory. Account UUIDs are never persisted or logged.
+
+## Known limitations
+
+- **Unofficial:** Dualbar relies on Electron's `--user-data-dir` flag in the official `Claude.app`.
+- **May break on Claude app updates:** Future `Claude.app` releases could ignore `--user-data-dir`, add a global single-instance lock, or move session state into shared Keychain items.
+- **Gatekeeper warning:** Release binaries are ad-hoc signed without Apple notarization and require **System Settings > Privacy & Security > Open Anyway** on first launch.
+- **System-wide shortcuts and links:** Claude's built-in global quick-entry shortcut and external `claude://` links route to whichever Claude instance macOS considers active.
+- **Managed accounts:** Check your organization's IT and security policies before signing into corporate accounts.
+
+## Build from source
+
+Requires macOS 14+ on Apple Silicon with Apple Command Line Tools (`xcode-select --install`) or Xcode:
+
+```bash
+git clone https://github.com/nomadbakr/dualbar.git
+cd dualbar
+
+# Build and install to ~/Applications/Dualbar.app, then launch:
+./scripts/build-app.sh --install --open
+
+# Run the built-in automated verification suite:
+"./dist/Dualbar.app/Contents/MacOS/Dualbar" --self-test
+
+# Package a release zip and SHA-256 checksum in dist/:
+./scripts/package-release.sh v1.0.0
+```
+
+## Uninstall
+
+1. Click the Dualbar menu bar icon and choose **Settings > Quit Dualbar** (running Claude windows stay open).
+2. If you enabled **Launch at Login**, turn it off first or remove Dualbar under **System Settings > General > Login Items**.
+3. Move `Dualbar.app` from `/Applications` or `~/Applications` to the Trash.
+4. *(Optional)* To remove Dualbar's settings and all isolated profile data folders, move `~/Library/Application Support/Claude-Profiles/` to the Trash. Your default `~/Library/Application Support/Claude/` folder is unaffected.
+
+---
+
+Unofficial. Not affiliated with or endorsed by Anthropic. Claude is a trademark of Anthropic.
