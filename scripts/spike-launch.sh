@@ -42,11 +42,11 @@ ensure_claude_installed() {
 }
 
 # Return the PID of a running main Claude process using the exact profile directory, if any.
-# Matches only `Claude.app/Contents/MacOS/Claude` so Electron helper processes are ignored.
+# Matches only `Claude.app/Contents/MacOS/Claude` and excludes helpers (`Contents/Helpers/*`, `--type=*`).
 find_profile_pid() {
   local target_flag="--user-data-dir=$1"
-  ps -axo pid=,command= | awk -v bin="/Claude.app/Contents/MacOS/Claude" -v flag="$target_flag" '
-    index($0, bin) > 0 {
+  ps -axww -o pid=,command= | awk -v bin="/Claude.app/Contents/MacOS/Claude" -v flag="$target_flag" '
+    index($0, bin) > 0 && index($0, " --type=") == 0 {
       pos = index($0, flag)
       if (pos > 0) {
         after = substr($0, pos + length(flag), 1)
@@ -63,8 +63,8 @@ show_status() {
   echo "Profile root: $PROFILES_ROOT"
   echo ""
   local rows
-  rows="$(ps -axo pid=,command= | awk -v bin="/Claude.app/Contents/MacOS/Claude" '
-    index($0, bin) > 0 { print $0 }
+  rows="$(ps -axww -o pid=,command= | awk -v bin="/Claude.app/Contents/MacOS/Claude" '
+    index($0, bin) > 0 && index($0, " --type=") == 0 { print $0 }
   ')"
 
   if [[ -z "$rows" ]]; then
@@ -87,8 +87,8 @@ show_status() {
 
 quit_spike_instances() {
   local pids
-  pids="$(ps -axo pid=,command= | awk -v bin="/Claude.app/Contents/MacOS/Claude" -v root="--user-data-dir=$PROFILES_ROOT/" '
-    index($0, bin) > 0 && index($0, root) > 0 { print $1 }
+  pids="$(ps -axww -o pid=,command= | awk -v bin="/Claude.app/Contents/MacOS/Claude" -v root="--user-data-dir=$PROFILES_ROOT/" '
+    index($0, bin) > 0 && index($0, " --type=") == 0 && index($0, root) > 0 { print $1 }
   ')"
 
   if [[ -z "$pids" ]]; then

@@ -14,4 +14,5 @@
 
 ## Workflow
 - Phase 1 (feasibility spike) must be manually verified by the user before writing Phase 2 app code.
+- Only report a build, script, or verification step as verified after confirming it exits with code `0`.
 - Commit in small, logical steps on `main` using concise, imperative commit messages.
