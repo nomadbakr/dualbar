@@ -1,18 +1,18 @@
-# AGENTS.md: Claude Profiles
+# AGENTS.md: Dualbar
 
 ## Safety and boundaries
 - Never modify, patch, re-sign, copy, or redistribute `Claude.app`. Launch the official installed app only (`open -n -a "Claude" --args --user-data-dir=...`).
 - Never read, copy, move, inspect, or log authentication tokens, cookies, or macOS Keychain items.
-- Zero network calls, zero telemetry/analytics, and zero third-party dependencies without explicit approval.
-- Never run destructive `rm` on user data without explicit confirmation; prefer macOS Trash (`trashItem`) when removing profile data from the UI.
+- Zero network calls, zero telemetry or analytics, and zero third-party dependencies.
+- Never run destructive `rm` on user profile data; move removed profile folders to the macOS Trash (`trashItem`) after explicit user confirmation.
 
 ## Code and UI conventions
-- Target native macOS 14+ (Apple Silicon) using Swift and SwiftUI (`MenuBarExtra` / AppKit bridge where needed).
-- Use SF Symbols, system typography, native light/dark mode semantics, and WCAG AA+ contrast.
-- Use Canadian English (`colour`) in user-facing copy and docs.
-- Keep files small, readable, and clearly commented for easy maintenance.
+- Target native macOS 14+ (Apple Silicon, `arm64`) using Swift and SwiftUI (`MenuBarExtra` and AppKit where needed).
+- Use SF Symbols, system typography, native Light and Dark mode semantics, and WCAG AA+ contrast.
+- Keep files small, readable, and clearly commented for maintainability.
+- Do not use em dashes in documentation files.
 
-## Workflow
-- Phase 1 (feasibility spike) must be manually verified by the user before writing Phase 2 app code.
-- Only report a build, script, or verification step as verified after confirming it exits with code `0`.
-- Commit in small, logical steps on `main` using concise, imperative commit messages.
+## Verification and workflow
+- Run `./scripts/build-app.sh` and `"./dist/Dualbar.app/Contents/MacOS/Dualbar" --self-test` before opening a pull request or cutting a release.
+- Only report a build, script, or test step as verified after confirming it exits with code `0`.
+- Commit in small, logical steps using concise, imperative commit messages.
