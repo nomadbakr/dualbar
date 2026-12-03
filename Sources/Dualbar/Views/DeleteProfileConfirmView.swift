@@ -30,7 +30,7 @@ struct DeleteProfileConfirmView: View {
 
             Divider()
 
-            Text("Deleting this profile removes it from Claude Profiles and moves its local data folder (including local sign-in state, cache, and settings) to the macOS Trash:")
+            Text("Deleting this profile removes it from Dualbar and moves its local data folder (including local sign-in state, cache, and settings) to the macOS Trash:")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

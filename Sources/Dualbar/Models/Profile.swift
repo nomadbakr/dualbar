@@ -15,7 +15,7 @@ enum ProfileColour: String, CaseIterable, Codable, Identifiable {
 
     var label: String {
         switch self {
-        case .terracotta: return "Terracotta"
+        case .terracotta: return "Coral"
         case .blue:       return "Blue"
         case .teal:       return "Teal"
         case .emerald:    return "Green"
@@ -75,7 +75,7 @@ enum ProfileColour: String, CaseIterable, Codable, Identifiable {
 
 /// Curated SF Symbols offered alongside custom emoji input.
 enum ProfileSymbolPreset: String, CaseIterable, Identifiable {
-    case sparkles = "sparkles"
+    case splitView = "square.split.2x1"
     case person = "person.fill"
     case briefcase = "briefcase.fill"
     case building = "building.2.fill"
@@ -139,8 +139,8 @@ struct Profile: Identifiable, Codable, Equatable {
             id: defaultProfileID,
             name: "Default",
             folderName: nil,
-            colour: .terracotta,
-            icon: .symbol("sparkles"),
+            colour: .slate,
+            icon: .symbol("square.split.2x1"),
             accountHint: "",
             shortcut: nil,
             hasCompletedInitialSignIn: true

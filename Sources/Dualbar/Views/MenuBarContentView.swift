@@ -139,7 +139,7 @@ struct MenuBarContentView: View {
 
     private var headerBar: some View {
         HStack(spacing: 8) {
-            Text("Claude Profiles")
+            Text("Dualbar")
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(.primary)
 
@@ -279,7 +279,7 @@ struct MenuBarContentView: View {
 
                 Divider()
 
-                Button("Quit Claude Profiles") {
+                Button("Quit Dualbar") {
                     NSApplication.shared.terminate(nil)
                 }
                 .keyboardShortcut("q", modifiers: [.command])
@@ -298,7 +298,7 @@ struct MenuBarContentView: View {
             .buttonStyle(.borderless)
             .font(.caption)
             .foregroundStyle(.secondary)
-            .help("Quit Claude Profiles (running Claude windows stay open)")
+            .help("Quit Dualbar (running Claude windows stay open)")
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)

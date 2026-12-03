@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 # Builds a release binary and packages a native macOS menu bar bundle at:
-#   dist/Claude Profiles.app
+#   dist/Dualbar.app
 #
 # Usage:
-#   ./scripts/build-app.sh              # Build dist/Claude Profiles.app
-#   ./scripts/build-app.sh --install    # Build and copy to ~/Applications/Claude Profiles.app
-#   ./scripts/build-app.sh --open       # Build and launch dist/Claude Profiles.app
+#   ./scripts/build-app.sh              # Build dist/Dualbar.app
+#   ./scripts/build-app.sh --install    # Build and copy to ~/Applications/Dualbar.app
+#   ./scripts/build-app.sh --open       # Build and launch Dualbar.app
 
 set -euo pipefail
 
 readonly SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 readonly PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-readonly APP_NAME="Claude Profiles"
-readonly EXECUTABLE_NAME="ClaudeProfiles"
+readonly APP_NAME="Dualbar"
+readonly EXECUTABLE_NAME="Dualbar"
 readonly DIST_DIR="$PROJECT_ROOT/dist"
 readonly APP_BUNDLE="$DIST_DIR/$APP_NAME.app"
 
@@ -73,7 +73,7 @@ if [[ "$INSTALL_TO_USER_APPS" == true ]]; then
   mkdir -p "$USER_APPS"
   DEST_APP="$USER_APPS/$APP_NAME.app"
   if [[ -d "$DEST_APP" ]]; then
-    # Move any older user-installed bundle to Trash instead of running destructive rm.
+    # Move any existing user-installed bundle to Trash before replacing.
     osascript -e "tell application \"Finder\" to delete POSIX file \"$DEST_APP\"" >/dev/null
   fi
   ditto "$APP_BUNDLE" "$DEST_APP"

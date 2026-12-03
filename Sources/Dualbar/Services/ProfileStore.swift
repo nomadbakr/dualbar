@@ -176,7 +176,7 @@ final class ProfileStore: ObservableObject {
             self.profiles = decoded.profiles.filter { !$0.isDefault && $0.folderName != nil }
         }
 
-        // Automatically adopt any existing profile directories in Claude-Profiles/ (such as Phase 1 test-a/test-b).
+        // Automatically adopt any existing profile directories already present in Claude-Profiles/.
         let knownFolders = Set(profiles.compactMap(\.folderName))
         let palette: [ProfileColour] = [.blue, .teal, .emerald, .amber, .rose, .indigo, .slate]
         let symbols: [String] = ["person.fill", "briefcase.fill", "building.2.fill", "hammer.fill", "terminal.fill"]

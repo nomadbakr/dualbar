@@ -5,7 +5,7 @@ import Foundation
 /// Registers zero-dependency global keyboard shortcuts per profile using macOS Carbon `RegisterEventHotKey`.
 @MainActor
 final class HotKeyManager {
-    private static let hotKeySignature: OSType = 0x4350_5246 // 'CPRF'
+    private static let hotKeySignature: OSType = 0x4442_4152 // 'DBAR'
 
     private var eventHandlerRef: EventHandlerRef?
     private var registeredRefs: [UInt32: EventHotKeyRef] = [:]

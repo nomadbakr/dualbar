@@ -23,7 +23,7 @@ final class LoginItemManager: ObservableObject {
         let status = SMAppService.mainApp.status
         isEnabled = (status == .enabled || status == .requiresApproval)
         if status == .requiresApproval {
-            statusNote = "Approve Claude Profiles in System Settings > General > Login Items."
+            statusNote = "Approve Dualbar in System Settings > General > Login Items."
         } else {
             statusNote = nil
         }
@@ -31,7 +31,7 @@ final class LoginItemManager: ObservableObject {
 
     func setEnabled(_ enabled: Bool) {
         guard isRunningFromAppBundle else {
-            statusNote = "Build and launch 'Claude Profiles.app' to enable Launch at Login."
+            statusNote = "Build and launch 'Dualbar.app' to enable Launch at Login."
             isEnabled = false
             return
         }

@@ -5,17 +5,17 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>en-CA</string>
     <key>CFBundleDisplayName</key>
-    <string>Claude Profiles</string>
+    <string>Dualbar</string>
     <key>CFBundleExecutable</key>
-    <string>ClaudeProfiles</string>
+    <string>Dualbar</string>
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>CFBundleIdentifier</key>
-    <string>com.nomadbakr.claude-profiles</string>
+    <string>com.nomadbakr.dualbar</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>Claude Profiles</string>
+    <string>Dualbar</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>

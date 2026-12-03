@@ -2,20 +2,20 @@
 import PackageDescription
 
 let package = Package(
-    name: "ClaudeProfiles",
+    name: "Dualbar",
     platforms: [
         .macOS(.v14)
     ],
     products: [
         .executable(
-            name: "ClaudeProfiles",
-            targets: ["ClaudeProfiles"]
+            name: "Dualbar",
+            targets: ["Dualbar"]
         )
     ],
     targets: [
         .executableTarget(
-            name: "ClaudeProfiles",
-            path: "Sources/ClaudeProfiles",
+            name: "Dualbar",
+            path: "Sources/Dualbar",
             linkerSettings: [
                 .linkedFramework("AppKit"),
                 .linkedFramework("SwiftUI"),

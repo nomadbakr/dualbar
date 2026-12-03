@@ -20,7 +20,7 @@ enum SelfTests {
             try testDefaultAndCustomClassification()
             try testDuplicateAccountDetection()
             try testProfileStorePersistenceAndRename()
-            print("PASS: All 4 ClaudeProfiles self-test suites succeeded.")
+            print("PASS: All 4 Dualbar self-test suites succeeded.")
             return 0
         } catch {
             fputs("FAIL: \(error)\n", stderr)
@@ -73,7 +73,7 @@ enum SelfTests {
 
     private static func testDuplicateAccountDetection() throws {
         let tempRoot = URL(fileURLWithPath: "/tmp")
-            .appendingPathComponent("claude-profiles-selftest-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("dualbar-selftest-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: tempRoot, withIntermediateDirectories: true)
 
         let defaultDir = tempRoot.appendingPathComponent("DefaultClaude", isDirectory: true)
@@ -114,27 +114,27 @@ enum SelfTests {
     @MainActor
     private static func testProfileStorePersistenceAndRename() throws {
         let tempRoot = URL(fileURLWithPath: "/tmp")
-            .appendingPathComponent("claude-profiles-store-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("dualbar-store-\(UUID().uuidString)", isDirectory: true)
         let profilesDir = tempRoot.appendingPathComponent("Claude-Profiles", isDirectory: true)
         let defaultDir = tempRoot.appendingPathComponent("Claude", isDirectory: true)
         try FileManager.default.createDirectory(
-            at: profilesDir.appendingPathComponent("test-a", isDirectory: true),
+            at: profilesDir.appendingPathComponent("personal-folder", isDirectory: true),
             withIntermediateDirectories: true
         )
 
         let store = ProfileStore(profilesRootURL: profilesDir, defaultClaudeDataURL: defaultDir)
-        try expect(store.profiles.map(\.folderName) == ["test-a"], "Expected pre-existing test-a folder to be adopted")
+        try expect(store.profiles.map(\.folderName) == ["personal-folder"], "Expected pre-existing profile folder to be adopted")
 
         var renamed = store.profiles[0]
-        renamed.name = "Personal Pro"
+        renamed.name = "Personal"
         try store.updateProfile(renamed)
-        try expect(store.profiles[0].name == "Personal Pro", "Expected display name to update")
-        try expect(store.profiles[0].folderName == "test-a", "Expected on-disk folderName to stay stable")
+        try expect(store.profiles[0].name == "Personal", "Expected display name to update")
+        try expect(store.profiles[0].folderName == "personal-folder", "Expected on-disk folderName to stay stable")
 
         let added = try store.addProfile(name: "Work Account", colour: .emerald, icon: .emoji("💼"))
         try expect(added.folderName == "work-account", "Expected clean kebab-case folder slug")
 
         let reloaded = ProfileStore(profilesRootURL: profilesDir, defaultClaudeDataURL: defaultDir)
-        try expect(reloaded.profiles.map(\.name) == ["Personal Pro", "Work Account"], "Expected profiles.json round-trip")
+        try expect(reloaded.profiles.map(\.name) == ["Personal", "Work Account"], "Expected profiles.json round-trip")
     }
 }

@@ -2,17 +2,17 @@ import Foundation
 import SwiftUI
 
 @main
-enum ClaudeProfilesEntry {
+enum DualbarEntry {
     @MainActor
     static func main() {
         if CommandLine.arguments.contains("--self-test") {
             exit(SelfTests.runAll())
         }
-        ClaudeProfilesApp.main()
+        DualbarApp.main()
     }
 }
 
-struct ClaudeProfilesApp: App {
+struct DualbarApp: App {
     @StateObject private var controller = AppController()
 
     var body: some Scene {
@@ -25,13 +25,13 @@ struct ClaudeProfilesApp: App {
     }
 }
 
-/// Crisp monochrome menu bar label using native SF Symbols.
+/// Crisp monochrome menu bar label using a neutral split-bar SF Symbol.
 private struct MenuBarIconLabel: View {
     let runningCount: Int
 
     var body: some View {
         HStack(spacing: 3) {
-            Image(systemName: runningCount > 0 ? "person.2.crop.square.stack.fill" : "person.2.crop.square.stack")
+            Image(systemName: runningCount > 0 ? "square.split.2x1.fill" : "square.split.2x1")
                 .symbolRenderingMode(.monochrome)
             if runningCount > 1 {
                 Text("\(runningCount)")
@@ -40,8 +40,8 @@ private struct MenuBarIconLabel: View {
         }
         .accessibilityLabel(
             runningCount == 0
-                ? "Claude Profiles"
-                : "Claude Profiles, \(runningCount) running"
+                ? "Dualbar"
+                : "Dualbar, \(runningCount) running"
         )
     }
 }
