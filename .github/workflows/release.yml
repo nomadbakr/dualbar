@@ -11,7 +11,7 @@ permissions:
 jobs:
   build-and-release:
     name: Build macOS arm64 release
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -19,15 +19,40 @@ jobs:
       - name: Build, verify self-tests, and package zip
         run: ./scripts/package-release.sh "${GITHUB_REF_NAME}"
 
-      - name: Upload release assets to GitHub Release
+      - name: Upload release assets if not already present
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
         run: |
-          ZIP="dist/Dualbar-${TAG}-macos-arm64.zip"
-          SHA="dist/Dualbar-${TAG}-macos-arm64.zip.sha256"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$ZIP" "$SHA" --clobber
-          else
-            gh release create "$TAG" "$ZIP" "$SHA" --title "Dualbar ${TAG}" --generate-notes
+          set -euo pipefail
+          ZIP_NAME="Dualbar-${TAG}-macos-arm64.zip"
+          SHA_NAME="Dualbar-${TAG}-macos-arm64.zip.sha256"
+          ZIP_PATH="dist/${ZIP_NAME}"
+          SHA_PATH="dist/${SHA_NAME}"
+
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" "$ZIP_PATH" "$SHA_PATH" --title "Dualbar ${TAG}" --generate-notes
+            exit 0
           fi
+
+          EXISTING_ASSETS="$(gh release view "$TAG" --json assets --jq '.assets[].name')"
+          UPLOAD_ARGS=()
+
+          if printf '%s\n' "$EXISTING_ASSETS" | grep -Fxq "$ZIP_NAME"; then
+            echo "Skipping ${ZIP_NAME}: already attached to release ${TAG}."
+          else
+            UPLOAD_ARGS+=("$ZIP_PATH")
+          fi
+
+          if printf '%s\n' "$EXISTING_ASSETS" | grep -Fxq "$SHA_NAME"; then
+            echo "Skipping ${SHA_NAME}: already attached to release ${TAG}."
+          else
+            UPLOAD_ARGS+=("$SHA_PATH")
+          fi
+
+          if [[ ${#UPLOAD_ARGS[@]} -eq 0 ]]; then
+            echo "All release assets already exist on ${TAG}; nothing to upload."
+            exit 0
+          fi
+
+          gh release upload "$TAG" "${UPLOAD_ARGS[@]}"
